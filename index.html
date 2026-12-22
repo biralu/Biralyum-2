@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biralyum</title>
+<meta name="description" content="Biralyum: el joc de rol de THE WEEDNESDAY. Viatja, fes missions, comercia i descobreix què batega sota les arrels.">
+<meta property="og:title" content="Biralyum">
+<meta property="og:description" content="El joc de rol de THE WEEDNESDAY. Viatja, fes missions i descobreix què batega sota les arrels.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#14100b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  /* La portada és el joc a pantalla completa. Mentre carrega, una cortina amb el nom; després desapareix. */
+  html, body { margin: 0; height: 100%; background: #14100b; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; }
+  .cortina {
+    position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: radial-gradient(ellipse at 50% 40%, #2b2014 0%, #14100b 70%); color: #f1e6cc;
+    font-family: Georgia, 'Times New Roman', serif; text-align: center; padding: 24px;
+    transition: opacity .6s ease, visibility .6s;
+  }
+  .cortina.fora { opacity: 0; visibility: hidden; }
+  .fulla { font-size: 64px; animation: batec 1.6s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(216,179,93,.35)); }
+  h1 { margin: 0; font: 800 clamp(2.2rem, 9vw, 4rem)/1 'Cinzel', Georgia, serif; letter-spacing: .08em; color: #d8b35d; text-shadow: 0 2px 0 #000; }
+  .lema { margin: 0; color: #b8a786; font-style: italic; max-width: 32ch; }
+  .carregant { margin: 6px 0 0; color: #7d6d52; font-size: .95rem; }
+  .directe { color: #d8b35d; font-size: .9rem; opacity: 0; transition: opacity .4s; }
+  .directe.veure { opacity: 1; }
+  @keyframes batec { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { .fulla { animation: none; } }
+</style>
+</head>
+<body>
+<div class="cortina" id="cortina">
+  <div class="fulla" aria-hidden="true">🌿</div>
+  <h1>Biralyum</h1>
+  <p class="lema">Les tiges miren a ponent. Alguna cosa batega sota les arrels.</p>
+  <p class="carregant">Obrint les portes de la Plana d'Índica…</p>
+  <a class="directe" id="directe" href="https://script.google.com/macros/s/AKfycbwHPtS8Aivlw43xLsCBxMSQgbJ776avzIjiJGzNAV_prDLOalxEKPw7MZTWhTMgA6JnGg/exec">No s'obre? Entra directament</a>
+</div>
+<iframe id="joc" title="Biralyum" allow="clipboard-write"
+  src="https://script.google.com/macros/s/AKfycbwHPtS8Aivlw43xLsCBxMSQgbJ776avzIjiJGzNAV_prDLOalxEKPw7MZTWhTMgA6JnGg/exec"></iframe>
+<script>
+  const cortina = document.getElementById('cortina');
+  document.getElementById('joc').addEventListener('load', () => setTimeout(() => cortina.classList.add('fora'), 400));
+  // Si en 12 segons no ha carregat, ensenya l'enllaç directe.
+  setTimeout(() => document.getElementById('directe').classList.add('veure'), 12000);
+</script>
+</body>
+</html>
