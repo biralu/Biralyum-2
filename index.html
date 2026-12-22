@@ -8,46 +8,182 @@
 <meta property="og:title" content="Biralyum">
 <meta property="og:description" content="El joc de rol de THE WEEDNESDAY. Viatja, fes missions i descobreix què batega sota les arrels.">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#14100b">
+<meta name="theme-color" content="#0c0907">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600&display=swap" rel="stylesheet">
 <style>
-  /* La portada és el joc a pantalla completa. Mentre carrega, una cortina amb el nom; després desapareix. */
-  html, body { margin: 0; height: 100%; background: #14100b; overflow: hidden; }
+  /* Portada: el joc carrega a pantalla completa darrere d'una intro (cel, pol·len, arrels que creixen, tiges que es giren a ponent,
+     el nom en or i un batec). Quan el joc és a punt, s'obre un portal des del centre i el deixa veure. Tocar la pantalla salta la intro. */
+  @property --forat { syntax: '<length>'; inherits: false; initial-value: 0px; }
+  :root { --or: #e3bd62; --or-clar: #fff1c4; --or-fosc: #8a6420; --fons: #0c0907; }
+  html, body { margin: 0; height: 100%; background: var(--fons); overflow: hidden; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; border: 0; display: block; }
-  .cortina {
-    position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-    background: radial-gradient(ellipse at 50% 40%, #2b2014 0%, #14100b 70%); color: #f1e6cc;
-    font-family: Georgia, 'Times New Roman', serif; text-align: center; padding: 24px;
-    transition: opacity .6s ease, visibility .6s;
+
+  .intro { position: fixed; inset: 0; z-index: 2; overflow: hidden; cursor: pointer; color: var(--or-clar);
+    background: radial-gradient(ellipse 120% 80% at 50% 115%, #3a2a14 0%, #1a120a 38%, var(--fons) 72%);
+    -webkit-mask: radial-gradient(circle at 50% 46%, transparent var(--forat), #000 calc(var(--forat) + 2px));
+            mask: radial-gradient(circle at 50% 46%, transparent var(--forat), #000 calc(var(--forat) + 2px)); }
+  .intro.obrint { transition: --forat 1.3s cubic-bezier(.7, 0, .3, 1), opacity .4s 1.1s; --forat: 150vmax; opacity: 0; }
+  .intro.fora { display: none; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* Arrels que creixen des de baix fins al cor */
+  .arrels { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .arrels path { fill: none; stroke: url(#orArrel); stroke-linecap: round; filter: url(#brill);
+    stroke-dasharray: var(--l); stroke-dashoffset: var(--l); animation: creix 2.6s cubic-bezier(.45, 0, .2, 1) forwards; }
+  .arrels .nus { fill: url(#nusGrad); stroke: none; filter: none; opacity: 0; transform-origin: 500px 880px; animation: apareix .8s 2.2s forwards, batec 1.4s 2.6s ease-in-out infinite; }
+  @keyframes creix { to { stroke-dashoffset: 0; } }
+
+  /* Tiges a baix que es mouen amb el vent i, de cop, giren totes cap a l'oest */
+  .tiges { position: absolute; left: 0; right: 0; bottom: 0; height: 22vh; display: flex; justify-content: space-around; align-items: flex-end; pointer-events: none; }
+  .tija { position: relative; display: block; width: 3px; height: var(--h); border-radius: 3px; transform-origin: 50% 100%; background: linear-gradient(to top, #3d5a1e, #8fb24a 70%, #d9e98e);
+    opacity: .85; animation: vent var(--v) ease-in-out infinite alternate, ponent 1.1s 3.1s cubic-bezier(.6, 0, .2, 1) forwards; }
+  .tija::after { content: ''; position: absolute; top: -3px; left: -3px; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle, #fff6c8, #e3bd62 50%, transparent 72%); }
+  @keyframes vent { from { transform: rotate(calc(var(--g) * -1deg)); } to { transform: rotate(calc(var(--g) * 1deg)); } }
+  @keyframes ponent { to { transform: rotate(-38deg); } }
+
+  /* Centre: el cor que batega, el nom i la frase */
+  .centre::before { content: ''; position: absolute; inset: -60px -40px; z-index: -1; background: radial-gradient(ellipse at center, rgba(12,9,7,.85) 0%, rgba(12,9,7,.55) 45%, transparent 72%); }
+  .centre { position: absolute; z-index: 1; left: 50%; top: 46%; transform: translate(-50%, -50%); width: min(92vw, 760px); text-align: center; }
+  .cor { position: relative; width: 92px; height: 92px; margin: 0 auto 10px; display: grid; place-items: center; font-size: 56px;
+    opacity: 0; animation: apareix 1s 1.9s forwards, batec 1.4s 2.6s ease-in-out infinite; filter: drop-shadow(0 0 22px rgba(227,189,98,.6)); }
+  .ona { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px 0 0 -46px; border-radius: 50%; border: 2px solid var(--or);
+    opacity: 0; animation: ona 1.4s 2.6s ease-out infinite; }
+  .ona.b { animation-delay: 2.82s; }
+  @keyframes batec { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.14); } 24% { transform: scale(1); } 36% { transform: scale(1.08); } 48% { transform: scale(1); } }
+  @keyframes ona { 0% { transform: scale(.7); opacity: .7; } 100% { transform: scale(3.2); opacity: 0; } }
+
+  h1 { margin: 0; font: 900 clamp(2.6rem, 11vw, 6.2rem)/1 'Cinzel Decorative', Georgia, serif; letter-spacing: .06em; white-space: nowrap; }
+  h1 span { display: inline-block; opacity: 0; transform: translateY(.35em) scale(.9); filter: blur(10px);
+    background: linear-gradient(100deg, var(--or-fosc) 0%, var(--or) 30%, var(--or-clar) 48%, var(--or) 62%, var(--or-fosc) 100%);
+    background-size: 300% 100%; background-position: 100% 0; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: lletra .9s cubic-bezier(.2, .7, .2, 1) forwards, llum 3.5s 3.6s ease-in-out infinite;
+    animation-delay: calc(1.9s + var(--i) * .09s), calc(3.6s + var(--i) * .06s); }
+  @keyframes lletra { to { opacity: 1; transform: none; filter: drop-shadow(0 3px 0 #000) drop-shadow(0 0 18px rgba(227,189,98,.35)); } }
+  @keyframes llum { 0%, 55% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+  .ratlla { width: 0; height: 1px; margin: 16px auto 14px; background: linear-gradient(90deg, transparent, var(--or), transparent); animation: ratlla 1.2s 2.8s ease-out forwards; }
+  @keyframes ratlla { to { width: min(70%, 420px); } }
+  .lema { margin: 0; font: italic 400 clamp(1rem, 3.6vw, 1.3rem)/1.4 Georgia, serif; color: #d7c49a; opacity: 0; animation: apareix 1.2s 3.2s forwards; text-wrap: balance; }
+  .estat { margin: 26px 0 0; font: 600 .8rem/1 'Cinzel', Georgia, serif; letter-spacing: .22em; text-transform: uppercase; color: #8d7a55; opacity: 0; animation: apareix 1s 3.6s forwards; min-height: 1em; }
+  .estat.llest { color: var(--or); animation: apareix .6s forwards, parpelleja 1.6s .6s ease-in-out infinite; }
+  @keyframes parpelleja { 50% { opacity: .45; } }
+  @keyframes apareix { to { opacity: 1; } }
+  .directe { position: absolute; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 3;
+    font: .9rem Georgia, serif; color: var(--or); opacity: 0; pointer-events: none; transition: opacity .4s; }
+  .directe.veure { opacity: 1; pointer-events: auto; }
+
+  /* Segona visita del dia: intro curta */
+  .curta .arrels path, .curta .cor, .curta h1 span, .curta .ratlla, .curta .lema, .curta .estat, .curta .tija { animation-duration: .01s !important; animation-delay: 0s !important; }
+  .curta .arrels path { stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .arrels path, .cor, h1 span, .ratlla, .lema, .estat, .tija, .ona { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; filter: none !important; transform: none !important; }
+    .ratlla { width: min(70%, 420px); } .ona { display: none; }
+    .intro.obrint { transition: opacity .5s; }
   }
-  .cortina.fora { opacity: 0; visibility: hidden; }
-  .fulla { font-size: 64px; animation: batec 1.6s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(216,179,93,.35)); }
-  h1 { margin: 0; font: 800 clamp(2.2rem, 9vw, 4rem)/1 'Cinzel', Georgia, serif; letter-spacing: .08em; color: #d8b35d; text-shadow: 0 2px 0 #000; }
-  .lema { margin: 0; color: #b8a786; font-style: italic; max-width: 32ch; }
-  .carregant { margin: 6px 0 0; color: #7d6d52; font-size: .95rem; }
-  .directe { color: #d8b35d; font-size: .9rem; opacity: 0; transition: opacity .4s; }
-  .directe.veure { opacity: 1; }
-  @keyframes batec { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
-  @media (prefers-reduced-motion: reduce) { .fulla { animation: none; } }
 </style>
 </head>
 <body>
-<div class="cortina" id="cortina">
-  <div class="fulla" aria-hidden="true">🌿</div>
-  <h1>Biralyum</h1>
-  <p class="lema">Les tiges miren a ponent. Alguna cosa batega sota les arrels.</p>
-  <p class="carregant">Obrint les portes de la Plana d'Índica…</p>
-  <a class="directe" id="directe" href="https://script.google.com/macros/s/AKfycbwHPtS8Aivlw43xLsCBxMSQgbJ776avzIjiJGzNAV_prDLOalxEKPw7MZTWhTMgA6JnGg/exec">No s'obre? Entra directament</a>
-</div>
 <iframe id="joc" title="Biralyum" allow="clipboard-write"
   src="https://script.google.com/macros/s/AKfycbwHPtS8Aivlw43xLsCBxMSQgbJ776avzIjiJGzNAV_prDLOalxEKPw7MZTWhTMgA6JnGg/exec"></iframe>
+
+<div class="intro" id="intro" role="button" aria-label="Entrar a Biralyum">
+  <canvas id="cel"></canvas>
+  <svg class="arrels" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="orArrel" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5a3d12"/><stop offset=".6" stop-color="#c99a3f"/><stop offset="1" stop-color="#ffe7a3"/></linearGradient>
+      <radialGradient id="nusGrad"><stop offset="0" stop-color="#fff6d0"/><stop offset=".35" stop-color="#e3bd62" stop-opacity=".9"/><stop offset="1" stop-color="#e3bd62" stop-opacity="0"/></radialGradient>
+      <filter id="brill" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <path style="--l:500;stroke-width:5" d="M500 1000 C 497 960, 503 920, 500 880"/>
+    <path style="--l:800;stroke-width:3.5;animation-delay:.2s" d="M60 1000 C 180 985, 300 960, 380 930 S 470 895, 494 882"/>
+    <path style="--l:800;stroke-width:3.5;animation-delay:.3s" d="M940 1000 C 820 985, 700 960, 620 930 S 530 895, 506 882"/>
+    <path style="--l:900;stroke-width:2.4;animation-delay:.5s" d="M-20 900 C 120 905, 240 900, 330 892 S 450 884, 490 880"/>
+    <path style="--l:900;stroke-width:2.4;animation-delay:.6s" d="M1020 900 C 880 905, 760 900, 670 892 S 550 884, 510 880"/>
+    <path style="--l:500;stroke-width:1.8;animation-delay:.8s" d="M260 1000 C 320 970, 400 940, 450 915 S 490 890, 498 884"/>
+    <path style="--l:500;stroke-width:1.8;animation-delay:.9s" d="M740 1000 C 680 970, 600 940, 550 915 S 510 890, 502 884"/>
+    <path style="--l:300;stroke-width:1.2;animation-delay:1.1s" d="M380 930 C 330 950, 280 975, 240 1000"/>
+    <path style="--l:300;stroke-width:1.2;animation-delay:1.2s" d="M620 930 C 670 950, 720 975, 760 1000"/>
+    <circle class="nus" cx="500" cy="880" r="22"/>
+  </svg>
+  <div class="tiges" id="tiges" aria-hidden="true"></div>
+  <div class="centre">
+    <div class="cor" aria-hidden="true">🌿<i class="ona"></i><i class="ona b"></i></div>
+    <h1 id="titol" aria-label="Biralyum"></h1>
+    <div class="ratlla"></div>
+    <p class="lema">Les tiges miren a ponent. Alguna cosa batega sota les arrels.</p>
+    <p class="estat" id="estat">Obrint les portes de la Plana d'Índica…</p>
+  </div>
+  <a class="directe" id="directe" href="https://script.google.com/macros/s/AKfycbwHPtS8Aivlw43xLsCBxMSQgbJ776avzIjiJGzNAV_prDLOalxEKPw7MZTWhTMgA6JnGg/exec">No s'obre? Entra directament</a>
+</div>
+
 <script>
-  const cortina = document.getElementById('cortina');
-  document.getElementById('joc').addEventListener('load', () => setTimeout(() => cortina.classList.add('fora'), 400));
-  // Si en 12 segons no ha carregat, ensenya l'enllaç directe.
-  setTimeout(() => document.getElementById('directe').classList.add('veure'), 12000);
+(() => {
+  const intro = document.getElementById('intro'), estat = document.getElementById('estat');
+  const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Qui ja l'ha vista en les últimes 12 hores, la veu curta.
+  let vista = 0; try { vista = Number(localStorage.getItem('byrIntro')) || 0; localStorage.setItem('byrIntro', Date.now()); } catch (e) {}
+  const curta = Date.now() - vista < 12 * 3600e3;
+  if (curta) intro.classList.add('curta');
+  const MINIM = quiet || curta ? 900 : 5200; // la intro sencera dura uns 5 segons
+
+  // Nom lletra a lletra
+  document.getElementById('titol').innerHTML = [...'Biralyum'].map((c, i) => `<span aria-hidden="true" style="--i:${i}">${c}</span>`).join('');
+
+  // Tiges
+  const tiges = document.getElementById('tiges'), n = Math.min(42, Math.round(innerWidth / 26));
+  for (let i = 0; i < n; i++) {
+    const t = document.createElement('i'); t.className = 'tija';
+    t.style.cssText = `--h:${30 + Math.random() * 70}%;--v:${1.6 + Math.random() * 1.8}s;--g:${3 + Math.random() * 6};animation-delay:${-Math.random() * 3}s, ${3.1 + Math.random() * .5}s`;
+    tiges.appendChild(t);
+  }
+
+  // Cel: estrelles que titil·len i pol·len daurat que puja i, després del gir, deriva cap a ponent
+  const cv = document.getElementById('cel'), ctx = cv.getContext('2d');
+  let W, H, dpr; const estrelles = [], pollen = [];
+  function mida() { dpr = Math.min(2, devicePixelRatio || 1); W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; }
+  mida(); addEventListener('resize', mida);
+  for (let i = 0; i < 140; i++) estrelles.push({ x: Math.random(), y: Math.random() * .7, r: Math.random() * 1.3 + .2, f: Math.random() * 6.28, v: .5 + Math.random() * 1.5 });
+  for (let i = 0; i < 70; i++) pollen.push(nouPollen(true));
+  function nouPollen(inici) { return { x: Math.random(), y: inici ? Math.random() : 1.05, r: Math.random() * 2.2 + .6, vy: .0006 + Math.random() * .0016, f: Math.random() * 6.28, a: .3 + Math.random() * .6 }; }
+  const t0 = performance.now(); let viu = true;
+  function pinta(ara) {
+    if (!viu) return;
+    const t = (ara - t0) / 1000, vent = t > 3.2 ? Math.min(1, (t - 3.2) / 1.5) : 0;
+    ctx.clearRect(0, 0, W, H);
+    for (const s of estrelles) {
+      ctx.globalAlpha = .25 + .75 * Math.abs(Math.sin(s.f + t * s.v));
+      ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r * dpr, 0, 6.28); ctx.fill();
+    }
+    for (const p of pollen) {
+      p.y -= p.vy * (quiet ? 0 : 1); p.x += (Math.sin(p.f + t) * .0004 - vent * .0018) * (quiet ? 0 : 1);
+      if (p.y < -.05 || p.x < -.05) Object.assign(p, nouPollen(false), { x: vent ? 1.02 : Math.random() });
+      const x = p.x * W, y = p.y * H, r = p.r * dpr;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r * 4);
+      g.addColorStop(0, `rgba(255,236,170,${p.a})`); g.addColorStop(1, 'rgba(227,189,98,0)');
+      ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 4, 0, 6.28); ctx.fill();
+    }
+    requestAnimationFrame(pinta);
+  }
+  requestAnimationFrame(pinta);
+
+  // Obrir el portal quan el joc ha carregat i la intro ha tingut el seu temps (o en tocar, si ja ha carregat)
+  let carregat = false, obert = false;
+  const inici = performance.now();
+  function obre() {
+    if (obert || !carregat) return;
+    obert = true; intro.classList.add('obrint');
+    setTimeout(() => { intro.classList.add('fora'); viu = false; }, 1600);
+  }
+  document.getElementById('joc').addEventListener('load', () => {
+    carregat = true;
+    estat.textContent = 'Toca per entrar'; estat.classList.add('llest');
+    setTimeout(obre, Math.max(0, MINIM - (performance.now() - inici)) + (curta ? 0 : 900));
+  });
+  intro.addEventListener('click', e => { if (e.target.id === 'directe') return; if (carregat) obre(); });
+  setTimeout(() => { if (!carregat) document.getElementById('directe').classList.add('veure'); }, 14000);
+})();
 </script>
 </body>
 </html>
